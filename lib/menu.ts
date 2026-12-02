@@ -259,7 +259,7 @@ export const menuCategories: MenuCategory[] = [
     products: [
       {
         name: "Sausage Braid + Any Boba Drink",
-        subCategory: "Available daily · 10:30 AM – 3:30 PM",
+        subCategory: "Available daily · 9:00 AM – 3:30 PM",
         image: "/images/lunch-combo.webp",
         matched: true,
         fit: "contain",

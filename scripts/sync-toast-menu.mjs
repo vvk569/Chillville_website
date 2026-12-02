@@ -274,7 +274,7 @@ function addFixedExtras(result) {
     id: "fixed-lunch-combo-sausage-braid",
     categorySlug: "lunch-combo",
     name: "Sausage Braid + Any Boba Drink",
-    subcategory: "Available daily · 10:30 AM – 3:30 PM",
+    subcategory: "Available daily · 9:00 AM – 3:30 PM",
     description: "Cheesy sausage braid + any boba drink · marinara dip",
     priceInCents: 1099,
     isAvailable: true,
