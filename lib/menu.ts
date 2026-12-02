@@ -255,7 +255,7 @@ export const menuCategories: MenuCategory[] = [
     // every run (see scripts/sync-toast-menu.mjs) so it always shows.
     slug: "lunch-combo",
     name: "Lunch Combo",
-    accent: "#c0392b",
+    accent: "#c58f6a",
     products: [
       {
         name: "Sausage Braid + Any Boba Drink",

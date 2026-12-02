@@ -35,5 +35,10 @@ export async function getMenu(): Promise<MenuCategory[]> {
 }
 
 export async function getCategoryAsync(slug: string): Promise<MenuCategory | undefined> {
-  return (await getMenu()).find((c) => c.slug === slug);
+  const fromMenu = (await getMenu()).find((c) => c.slug === slug);
+  if (fromMenu) return fromMenu;
+  // Fall back to the bundled static category so a fixed category (e.g.
+  // lunch-combo) never 404s when the live Firestore read is briefly stale or
+  // was prerendered before the category was written.
+  return menuCategories.find((c) => c.slug === slug);
 }

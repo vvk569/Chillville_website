@@ -265,7 +265,7 @@ function addFixedExtras(result) {
       id: "lunch-combo",
       slug: "lunch-combo",
       name: "Lunch Combo",
-      accent: "#c0392b",
+      accent: "#c58f6a",
       order: 14,
       active: true,
     });
