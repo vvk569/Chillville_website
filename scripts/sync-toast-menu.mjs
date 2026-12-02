@@ -253,10 +253,40 @@ async function writeFirestore(db, { categories, items }) {
   return { catCol, itemCol, staleDisabled };
 }
 
+/**
+ * Items/categories that Toast won't reliably expose to the scrape (e.g. a
+ * time-limited "Lunch Combo" menu served only 10:30 AM–3:30 PM) are written to
+ * Firestore here on every run so they always appear on the site. The image and
+ * `fit` are resolved from the bundled static menu by name (lib/menu-firestore).
+ */
+function addFixedExtras(result) {
+  if (!result.categories.some((c) => c.slug === "lunch-combo")) {
+    result.categories.push({
+      id: "lunch-combo",
+      slug: "lunch-combo",
+      name: "Lunch Combo",
+      accent: "#c0392b",
+      order: 14,
+      active: true,
+    });
+  }
+  result.items.push({
+    id: "fixed-lunch-combo-sausage-braid",
+    categorySlug: "lunch-combo",
+    name: "Sausage Braid + Any Boba Drink",
+    subcategory: "Available daily · 10:30 AM – 3:30 PM",
+    description: "Cheesy sausage braid + any boba drink · marinara dip",
+    priceInCents: 1099,
+    isAvailable: true,
+    sortOrder: 1000,
+  });
+}
+
 async function main() {
   console.log(`Scraping Toast menu: ${TOAST_URL}`);
   const state = await scrapeToast();
   const result = transform(state);
+  addFixedExtras(result);
   console.log(
     `Parsed ${result.items.length} items across ${result.categories.length} categories.`
   );

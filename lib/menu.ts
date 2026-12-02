@@ -248,6 +248,26 @@ export const menuCategories: MenuCategory[] = [
       { name: "Brookie", subCategory: "Brookie", price: 5.99 },
     ],
   },
+  {
+    // Time-limited Toast menu (served 10:30 AM–3:30 PM). Toast only exposes it
+    // online during those hours, so the auto-sync can't manage it reliably — it
+    // is kept as a fixed category and also written to Firestore by the sync on
+    // every run (see scripts/sync-toast-menu.mjs) so it always shows.
+    slug: "lunch-combo",
+    name: "Lunch Combo",
+    accent: "#c0392b",
+    products: [
+      {
+        name: "Sausage Braid + Any Boba Drink",
+        subCategory: "Available daily · 10:30 AM – 3:30 PM",
+        image: "/images/lunch-combo.webp",
+        matched: true,
+        fit: "contain",
+        ingredients: "Cheesy sausage braid + any boba drink · marinara dip",
+        price: 10.99,
+      },
+    ],
+  },
 ];
 
 /**

@@ -16,9 +16,11 @@ const SUFFIX = process.env.MENU_COLLECTION_SUFFIX ?? "";
 
 // name → local site image, from the current bundled menu (keyed per category).
 const imageByKey = new Map<string, string>();
+const fitByKey = new Map<string, "cover" | "contain">();
 for (const c of staticCategories) {
   for (const p of c.products) {
     if (p.image) imageByKey.set(`${c.slug}|${p.name}`, p.image);
+    if (p.fit) fitByKey.set(`${c.slug}|${p.name}`, p.fit);
   }
 }
 
@@ -61,6 +63,7 @@ export async function fetchMenuFromFirestore(): Promise<MenuCategory[] | null> {
         name: it.name,
         subCategory: it.subcategory ?? undefined,
         image: imageByKey.get(`${slug}|${it.name}`) ?? (it.imageUrl || undefined),
+        fit: fitByKey.get(`${slug}|${it.name}`),
         ingredients: it.description || undefined,
         price: typeof it.priceInCents === "number" && it.priceInCents > 0 ? it.priceInCents / 100 : undefined,
       };
