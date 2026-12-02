@@ -33,6 +33,11 @@ const TOAST_URL =
   "https://order.toasttab.com/online/urban-indulge-llc-1243-rossview-road-suite-102";
 const SUFFIX = process.env.MENU_COLLECTION_SUFFIX ?? "";
 
+// Menu groups (sub-sections) to hide from the website. These are helper groups
+// that exist in Toast only to power modifiers (so a combo can offer choices),
+// plus any junk/test groups. Matched by exact group name.
+const EXCLUDED_GROUPS = new Set(["Combo Boba Options", "fdgf"]);
+
 // Toast top-level menu name  →  website category slug. Toast categories not
 // listed here have no page on the site yet and are skipped (and reported).
 const CATEGORY_MAP = {
@@ -163,6 +168,10 @@ function transform(state) {
     }
     usedSlugs.add(slug);
     for (const group of menu.groups) {
+      // Skip helper/utility groups that exist only to power Toast modifiers
+      // (e.g. "Combo Boba Options" feeds the Lunch Combo boba picker) or junk
+      // groups — they must not appear as sections on the website.
+      if (EXCLUDED_GROUPS.has((group.name || "").trim())) continue;
       for (const it of group.items || []) {
         if (!it || !it.name) continue;
         const priceNum = Array.isArray(it.prices) ? it.prices[0] : undefined;
