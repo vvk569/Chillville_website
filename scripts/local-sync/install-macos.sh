@@ -30,8 +30,12 @@ mkdir -p "$STATE_DIR" "$AGENTS_DIR"
 
 echo "Installing dependencies (first time can take a few minutes)…"
 ( cd "$REPO_DIR" && npm install --no-audit --no-fund )
-# Playwright + its Chromium, without editing the repo's package.json / lockfile.
+# Playwright, without editing the repo's package.json / lockfile…
 ( cd "$REPO_DIR" && npm install --no-save --no-audit --no-fund playwright@1.56.1 )
+# …then explicitly download its Chromium. The npm postinstall that normally does
+# this is unreliable (it can be skipped), so we always run it here.
+echo "Downloading the Playwright Chromium browser (~150 MB, first time only)…"
+( cd "$REPO_DIR" && npx --yes playwright@1.56.1 install chromium )
 echo
 
 if [ ! -f "$STATE_DIR/service-account.json" ] && [ -z "${FIREBASE_SERVICE_ACCOUNT_FILE:-}" ]; then
