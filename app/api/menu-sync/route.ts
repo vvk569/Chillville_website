@@ -37,8 +37,56 @@ const CORS: Record<string, string> = {
   "Access-Control-Allow-Headers": "content-type",
 };
 
+type Result = {
+  ok: boolean;
+  error?: string;
+  items?: number;
+  categories?: number;
+  staleDisabled?: number;
+  skipped?: string[];
+  changes?: string[];
+};
+
+function esc(s: string) {
+  return s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c] as string));
+}
+
+/** A tiny confirmation page for the form-submit fallback (opens in a new tab). */
+function renderHtml(d: Result): string {
+  const head =
+    "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>" +
+    "<title>Menu sync</title><style>body{font:16px/1.5 -apple-system,system-ui,sans-serif;background:#1a1613;color:#f3ead9;margin:0;padding:28px;}" +
+    ".card{max-width:640px;margin:0 auto;}h1{font-size:20px;margin:0 0 8px}.ok{color:#9ccf8f}.err{color:#e6a07a}" +
+    "ul{padding-left:18px}li{margin:2px 0}small{color:#b9ad97}</style><div class=card>";
+  if (!d.ok) return head + `<h1 class=err>⚠️ ${esc(d.error || "Sync failed")}</h1><small>You can close this tab.</small></div>`;
+  const ch = d.changes && d.changes.length
+    ? "<p><b>Changes:</b></p><ul>" + d.changes.slice(0, 60).map((l) => `<li>${esc(l)}</li>`).join("") + "</ul>"
+    : "<p>No changes since last sync.</p>";
+  return (
+    head +
+    `<h1 class=ok>✅ Menu synced</h1>` +
+    `<p>${d.items} items · ${d.categories} categories` +
+    (d.staleDisabled ? ` · ${d.staleDisabled} marked out of stock` : "") +
+    `</p>${ch}<small>Your website now reflects this menu. You can close this tab.</small></div>`
+  );
+}
+
+function wantsHtml(req: Request) {
+  return (req.headers.get("accept") || "").includes("text/html");
+}
+
 function json(body: unknown, status = 200) {
   return NextResponse.json(body, { status, headers: CORS });
+}
+
+/** Respond as JSON (fetch path) or a small HTML page (form-submit fallback). */
+function respond(req: Request, data: Result, status = 200) {
+  if (wantsHtml(req))
+    return new NextResponse(renderHtml(data), {
+      status,
+      headers: { ...CORS, "content-type": "text/html; charset=utf-8" },
+    });
+  return json(data, status);
 }
 
 export function OPTIONS() {
@@ -80,28 +128,45 @@ function diff(prev: Map<string, ExistingItem>, next: ToastMenuItem[]): string[] 
 
 export async function POST(req: Request) {
   const secret = process.env.MENU_SYNC_SECRET;
-  if (!secret) return json({ ok: false, error: "Menu sync is not configured on the server (MENU_SYNC_SECRET missing)." }, 503);
+  if (!secret) return respond(req, { ok: false, error: "Menu sync is not configured on the server (MENU_SYNC_SECRET missing)." }, 503);
 
-  let body: { secret?: unknown; menus?: unknown; state?: unknown };
-  try {
-    body = JSON.parse(await req.text());
-  } catch {
-    return json({ ok: false, error: "Invalid request body." }, 400);
+  // Accept a JSON body (direct fetch) or a form POST (CSP-safe fallback that
+  // carries the menus as a `payload` field).
+  let secretIn: unknown;
+  let menusIn: unknown;
+  const raw = await req.text();
+  if ((req.headers.get("content-type") || "").includes("application/x-www-form-urlencoded")) {
+    const p = new URLSearchParams(raw);
+    secretIn = p.get("secret");
+    try {
+      menusIn = JSON.parse(p.get("payload") || "null");
+    } catch {
+      menusIn = null;
+    }
+  } else {
+    try {
+      const b = JSON.parse(raw) as { secret?: unknown; menus?: unknown; state?: unknown };
+      secretIn = b.secret;
+      menusIn = b.menus ?? b.state;
+    } catch {
+      return respond(req, { ok: false, error: "Invalid request body." }, 400);
+    }
   }
 
-  if (!body || typeof body.secret !== "string" || body.secret !== secret)
-    return json({ ok: false, error: "Unauthorized — wrong or missing secret." }, 401);
+  if (typeof secretIn !== "string" || secretIn !== secret)
+    return respond(req, { ok: false, error: "Unauthorized — wrong or missing secret." }, 401);
 
-  const result = transformMenus(body.menus ?? body.state);
+  const result = transformMenus(menusIn);
   addFixedExtras(result);
   if (!result.items.length)
-    return json(
+    return respond(
+      req,
       { ok: false, error: "No menu items found. Open your Toast ordering page, let it finish loading, then tap again." },
       400
     );
 
   const db = getDb();
-  if (!db) return json({ ok: false, error: "Firestore is not configured on the server." }, 503);
+  if (!db) return respond(req, { ok: false, error: "Firestore is not configured on the server." }, 503);
 
   const catCol = `categories${SUFFIX}`;
   const itemCol = `menuItems${SUFFIX}`;
@@ -148,7 +213,7 @@ export async function POST(req: Request) {
       await batch.commit();
     }
 
-    return json({
+    return respond(req, {
       ok: true,
       items: result.items.length,
       categories: result.categories.length,
@@ -158,6 +223,6 @@ export async function POST(req: Request) {
     });
   } catch (e) {
     console.error("menu-sync write failed:", e);
-    return json({ ok: false, error: "Server error while writing the menu. Please try again." }, 500);
+    return respond(req, { ok: false, error: "Server error while writing the menu. Please try again." }, 500);
   }
 }
