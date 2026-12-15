@@ -1,12 +1,19 @@
 name: Sync Toast menu
 
 # Pulls the live menu from the public Toast online-ordering page and upserts it
-# into Firestore (the collections the website reads). Runs every 2 hours, and
-# can be triggered by hand from the Actions tab.
+# into Firestore (the collections the website reads).
+#
+# SCHEDULE PAUSED (2026-12-15): Around 2026-12-10, Cloudflare began serving a
+# bot "Just a moment..." challenge (cf-mitigated: challenge) to datacenter IPs
+# on order.toasttab.com, which blocks the headless scrape from GitHub Actions
+# runners. Every scheduled run was failing as a result. The schedule is disabled
+# so it stops firing failing runs; the site keeps serving the last good menu.
+# Manual runs via "Run workflow" (workflow_dispatch) are still available for
+# testing a fix. Re-enable the `schedule` block below once the sync is fixed.
 
 on:
-  schedule:
-    - cron: "0 */2 * * *" # every 2 hours, on the hour (UTC)
+  # schedule:
+  #   - cron: "0 */2 * * *" # every 2 hours, on the hour (UTC) — paused, see above
   workflow_dispatch: {}
 
 concurrency:
