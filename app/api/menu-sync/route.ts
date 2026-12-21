@@ -200,10 +200,16 @@ export async function POST(req: Request) {
       await batch.commit();
     }
 
-    // Reconcile: Toast-sourced items no longer present → mark unavailable.
-    const stale = existingSnap.docs.filter(
-      (d) => (d.data() as ExistingItem).syncedFrom === "toast" && !liveIds.has(d.id)
-    );
+    // Reconcile: any item no longer in this Toast pull → mark unavailable, so
+    // the website always mirrors Toast. This covers Toast-synced items AND older
+    // "untagged" leftovers (records written before syncedFrom tracking existed);
+    // items explicitly sourced elsewhere (a future syncedFrom value) are left
+    // alone. Fixed extras (e.g. Lunch Combo) are in liveIds, so they're kept.
+    const stale = existingSnap.docs.filter((d) => {
+      if (liveIds.has(d.id)) return false;
+      const sf = (d.data() as ExistingItem).syncedFrom;
+      return sf === "toast" || sf == null;
+    });
     let staleDisabled = 0;
     for (let i = 0; i < stale.length; i += CHUNK) {
       batch = db.batch();
