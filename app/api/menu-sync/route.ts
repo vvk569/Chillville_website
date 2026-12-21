@@ -19,6 +19,7 @@
  *   MENU_COLLECTION_SUFFIX     optional — e.g. "_v2" for a staging copy.
  */
 import { NextResponse } from "next/server";
+import { revalidateTag, revalidatePath } from "next/cache";
 import { getDb } from "@/lib/firebase-admin";
 import { transformMenus, addFixedExtras, type ToastMenuItem } from "@/lib/toast-menu";
 
@@ -211,6 +212,16 @@ export async function POST(req: Request) {
         batch.set(d.ref, { isAvailable: false }, { merge: true });
       }
       await batch.commit();
+    }
+
+    // Bust the site's 30-minute menu cache (lib/menu-server.ts tags it "menu")
+    // and the prerendered pages, so this sync shows on the website within
+    // seconds instead of up to half an hour. Best-effort — never fail the sync.
+    try {
+      revalidateTag("menu");
+      revalidatePath("/", "layout");
+    } catch (e) {
+      console.error("menu-sync revalidate failed (non-fatal):", e);
     }
 
     return respond(req, {
