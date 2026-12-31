@@ -80,8 +80,8 @@ export const menuCategories: MenuCategory[] = [
       // carry the photo. Cookies without a photo yet are omitted (they still show
       // from Firestore, with a "Photo coming soon" placeholder).
       { name: "Biscoff Lava Bliss Cookie", image: "/images/cookies/biscoff-lava-bliss.webp", matched: true },
-      { name: "Classic Chocolate Chip Cookie", image: "/images/cookies/classic-chocolate-chip.webp", matched: true },
-      { name: "Toasted Cookie", image: "/images/cookies/toasted.webp", matched: true },
+      { name: "Classic Chocolate Chip Cookie", image: "/images/cookies/classic-chocolate-chip-v2.webp", matched: true },
+      { name: "Toasted Cookie", image: "/images/cookies/toasted-v2.webp", matched: true },
       { name: "Christmas Sprinkle Cookie", image: "/images/cookies/christmas-sprinkle.webp", matched: true },
       { name: "Coffee Cookie", image: "/images/cookies/coffee.webp", matched: true },
       { name: "Monster Cookie", image: "/images/cookies/monster.webp", matched: true },
