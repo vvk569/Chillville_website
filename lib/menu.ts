@@ -92,6 +92,7 @@ export const menuCategories: MenuCategory[] = [
       { name: "Pistachio Delight Cookie", image: "/images/cookies/pistachio-delight.webp", matched: true },
       { name: "Rainbow Sprinkle Cookie", image: "/images/cookies/rainbow-sprinkle.webp", matched: true },
       { name: "Red Velvet Cookie", image: "/images/cookies/red-velvet.webp", matched: true },
+      { name: "Red Velvet Chocolate Bliss Cookie", image: "/images/cookies/red-velvet-chocolate-bliss.webp", matched: true },
       { name: "ChillVille Walnut Luxe Cookie", image: "/images/cookies/walnut-luxe.webp", matched: true },
       { name: "Brownie Cookie", image: "/images/cookies/brownie.webp", matched: true },
     ],
