@@ -74,16 +74,25 @@ export const menuCategories: MenuCategory[] = [
     name: "Cookies",
     accent: "#a4713f",
     products: [
-      // Board: Regular Cookies $3.99, ChillVille Royale $5.25.
-      { name: "Biscoff Lava", image: "/menu%20pics/Cookies/Biscoff-lava_R_cookie_menu.jpg", matched: true, ingredients: "Biscoff cookie · Biscoff spread · butter · brown sugar", price: 5.25 },
-      { name: "Chocolate Chip", image: "/menu%20pics/Cookies/chocolate-chip_cookie_menu.jpg", matched: true, ingredients: "chocolate chips · butter · brown sugar · vanilla", price: 3.99 },
-      { name: "Cookies & Cream", image: "/menu%20pics/Cookies/cookie%26creame_cookie_menu.jpg", matched: true, ingredients: "crushed Oreo cookies · white chocolate · butter · cream", price: 3.99 },
-      { name: "Dubai", image: "/menu%20pics/Cookies/dubai_R_cookie_menu.jpg", matched: true, ingredients: "pistachio cream · kataifi pastry · chocolate · butter", price: 5.25 },
-      { name: "M&M", image: "/menu%20pics/Cookies/m%26m_cookie_menu.jpg", matched: true, ingredients: "M&M candies · chocolate chips · butter · brown sugar", price: 3.99 },
-      { name: "Nutella Lava Burst", image: "/menu%20pics/Cookies/nutella-lava-burst_R_cookie_menu.jpg", matched: true, ingredients: "Nutella · chocolate chips · butter · brown sugar", price: 5.25 },
-      { name: "Pistachio", image: "/menu%20pics/Cookies/pistachio_cookie_menu.jpg", matched: true, ingredients: "pistachios · pistachio cream · butter · brown sugar", price: 3.99 },
-      { name: "Rainbow Sprinkle", image: "/menu%20pics/Cookies/rainbow-sprinkle_cookie_menu.jpg", matched: true, ingredients: "rainbow sprinkles · white chocolate · butter · brown sugar", price: 3.99 },
-      { name: "Red Velvet", image: "/menu%20pics/Cookies/redvelvet_cookie_menu.jpg", matched: true, ingredients: "red velvet · white chocolate chips · cocoa · butter · cream cheese", price: 3.99 },
+      // Photos keyed to the EXACT live (Toast/Firestore) item names, so the site
+      // resolves each cookie's photo by name on read (see lib/menu-firestore.ts).
+      // Price/description come from Firestore on the live site; these entries just
+      // carry the photo. Cookies without a photo yet are omitted (they still show
+      // from Firestore, with a "Photo coming soon" placeholder).
+      { name: "Biscoff Lava Bliss Cookie", image: "/images/cookies/biscoff-lava-bliss.webp", matched: true },
+      { name: "Classic Chocolate Chip Cookie", image: "/images/cookies/classic-chocolate-chip.webp", matched: true },
+      { name: "Toasted Cookie", image: "/images/cookies/toasted.webp", matched: true },
+      { name: "Christmas Sprinkle Cookie", image: "/images/cookies/christmas-sprinkle.webp", matched: true },
+      { name: "Coffee Cookie", image: "/images/cookies/coffee.webp", matched: true },
+      { name: "Monster Cookie", image: "/images/cookies/monster.webp", matched: true },
+      { name: "Cookies & Cream Cookie", image: "/images/cookies/cookies-and-cream.webp", matched: true },
+      { name: "Dubai Chocolate Cookie", image: "/images/cookies/dubai-chocolate.webp", matched: true },
+      { name: "M&M Cookie", image: "/images/cookies/mm.webp", matched: true },
+      { name: "Nutella Lava Burst Cookie", image: "/images/cookies/nutella-lava-burst.webp", matched: true },
+      { name: "Pistachio Delight Cookie", image: "/images/cookies/pistachio-delight.webp", matched: true },
+      { name: "Rainbow Sprinkle Cookie", image: "/images/cookies/rainbow-sprinkle.webp", matched: true },
+      { name: "Red Velvet Cookie", image: "/images/cookies/red-velvet.webp", matched: true },
+      { name: "ChillVille Walnut Luxe Cookie", image: "/images/cookies/walnut-luxe.webp", matched: true },
     ],
   },
   {
